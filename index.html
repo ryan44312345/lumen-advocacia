@@ -57,7 +57,11 @@
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-cocoa focus:px-4 focus:py-2 focus:text-cream">Pular para o conteúdo</a>
 
 <!-- CTA fixo (celular): zona do polegar, único elemento escuro e pulsante da tela -->
-<a id="stickyCta" href="#contato" class="fixed inset-x-4 bottom-4 z-40 flex h-14 items-center justify-center gap-3 rounded-full bg-cocoa text-sm font-medium text-cream shadow-[0_12px_30px_-8px_rgba(30,21,12,.55)] md:hidden" style="margin-bottom:env(safe-area-inset-bottom)"><span class="pulse-dot h-2.5 w-2.5 rounded-full bg-[#D4A574]"></span>Consulta gratuita em até 24h</a>
+<a id="stickyCta" href="#" data-wa="Olá! Vim pelo site e gostaria de uma consulta gratuita." target="_blank" rel="noopener" class="btn fixed inset-x-4 bottom-4 z-40 flex h-16 items-center gap-3 rounded-full bg-cocoa py-2 pl-2 pr-5 text-cream shadow-[0_14px_32px_-10px_rgba(30,21,12,.6)] ring-1 ring-cream/10 md:hidden" style="margin-bottom:env(safe-area-inset-bottom)" aria-label="Consulta gratuita em até 24 horas, falar pelo WhatsApp">
+  <span class="pulse-dot flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.2 1.2-1.7 1.2-.4.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1-1.3-1-2.5s.6-1.800.9-2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.900c.1.100.1.300 0 .4l-.3.500-.4.400c-.1.100-.3.300-.1.600.2.300.7 1.100 1.500 1.800 1 .9 1.800 1.200 2.100 1.300.3.100.4.100.6-.1l.8-1c.2-.2.4-.2.6-.1l1.800.9c.3.100.5.200.5.300.1.200.1.700-.1 1.300z"/></svg></span>
+  <span class="flex min-w-0 flex-1 flex-col leading-tight"><span class="font-serif text-lg">Consulta gratuita</span><span class="text-xs text-cream/60">em até 24 horas · pelo WhatsApp</span></span>
+  <span class="arrow text-lg text-bronze" aria-hidden="true">↗</span>
+</a>
 
 <!-- NAV -->
 <header id="nav" class="fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-300">
@@ -360,13 +364,13 @@
       <div class="mb-6 mt-8 aspect-[16/9] max-w-md overflow-hidden rounded-sm bg-sand"><img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=900&q=80" alt="Aperto de mãos" loading="lazy" onerror="this.remove()" class="h-full w-full object-cover"/></div>
       <p class="max-w-sm text-sm text-cocoa/70">Conte brevemente o que aconteceu. Um advogado retornará em até 24 horas úteis, O conteúdo fica restrito ao advogado do caso.</p>
     </div>
-    <form id="form" class="grid gap-6 sm:grid-cols-2" action="mailto:contato@lumen.example" method="post" enctype="text/plain">
+    <form id="form" class="grid gap-6 sm:grid-cols-2" >
       <label class="field text-xs text-cocoa/60">Nome<input name="nome" required class="mt-2 w-full border-b border-cocoa/30 bg-transparent py-2 text-base text-cocoa outline-none transition-colors duration-200 focus:border-cocoa" /></label>
       <label class="field text-xs text-cocoa/60">Telefone<input name="telefone" type="tel" class="mt-2 w-full border-b border-cocoa/30 bg-transparent py-2 text-base text-cocoa outline-none transition-colors duration-200 focus:border-cocoa" /></label>
       <label class="field text-xs text-cocoa/60 sm:col-span-2">Assunto<select name="assunto" class="mt-2 w-full border-b border-cocoa/30 bg-transparent py-2 text-base text-cocoa outline-none"><option>Rescisão / verbas</option><option>Horas extras</option><option>Assédio</option><option>Acidente de trabalho</option><option>Outro</option></select></label>
       <label class="field text-xs text-cocoa/60 sm:col-span-2">Mensagem<textarea name="mensagem" rows="3" class="mt-2 w-full resize-none border-b border-cocoa/30 bg-transparent py-2 text-base text-cocoa outline-none focus:border-cocoa"></textarea></label>
       <div class="flex items-center gap-4 sm:col-span-2">
-        <button class="btn inline-flex items-center gap-2 rounded-sm bg-cocoa px-6 py-3 text-sm text-cream">Enviar mensagem <span class="arrow">↗</span></button>
+        <button class="btn inline-flex items-center gap-2 rounded-sm bg-cocoa px-6 py-3 text-sm text-cream">Enviar pelo WhatsApp <span class="arrow">↗</span></button>
       </div>
     </form>
   </div>
@@ -391,6 +395,9 @@
 <script>
 gsap.registerPlugin(ScrollTrigger);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// TROQUE pelo WhatsApp do escritório: DDI + DDD + número, só dígitos
+const WHATSAPP = '5512999999999';
+const waUrl = t => 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(t);
 const EASE = 'expo.out'; // ease-out forte: resposta imediata, assentamento suave
 
 // Lenis + GSAP ticker
@@ -423,6 +430,7 @@ menu.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
 
 // CTA fixo: aparece depois do hero e some onde atrapalha (dossiê fixado e contato)
 const sticky = document.getElementById('stickyCta'), hide = new Set();
+sticky.href = waUrl(sticky.dataset.wa);
 let pastHero = false;
 const syncSticky = () => sticky.classList.toggle('show', pastHero && hide.size === 0);
 new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingClientRect.top < 0; syncSticky(); }, { threshold: 0 }).observe(document.querySelector('main section, section'));
@@ -432,10 +440,14 @@ new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingCl
 const form = document.getElementById('form');
 form.addEventListener('submit', e => {
   e.preventDefault();
-  const btn = form.querySelector('button'); btn.disabled = true; btn.firstChild.textContent = 'Enviando… ';
+  const d = new FormData(form);
+  const msg = 'Olá! Vim pelo site.\nNome: ' + d.get('nome') + (d.get('telefone') ? '\nTelefone: ' + d.get('telefone') : '') + '\nAssunto: ' + d.get('assunto') + (d.get('mensagem') ? '\n\n' + d.get('mensagem') : '');
+  const url = waUrl(msg);
+  if (!window.open(url, '_blank', 'noopener')) location.href = url;
+  const btn = form.querySelector('button'); btn.disabled = true; btn.firstChild.textContent = 'Abrindo WhatsApp… ';
   setTimeout(() => {
     form.style.position = 'relative';
-    form.insertAdjacentHTML('beforeend', '<div id="sent" class="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-sm bg-cream/95 text-center sm:col-span-2"><div id="sentStamp" class="rotate-[-8deg] rounded-md border-[3px] border-[#8B2E1F] px-6 py-2 font-serif text-4xl font-semibold uppercase tracking-widest text-[#8B2E1F]">Recebido</div><p class="max-w-xs text-sm text-cocoa/70">Um advogado retorna em até 24 horas úteis.</p></div>');
+    form.insertAdjacentHTML('beforeend', '<div id="sent" class="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-sm bg-cream/95 text-center sm:col-span-2"><div id="sentStamp" class="rotate-[-8deg] rounded-md border-[3px] border-[#8B2E1F] px-6 py-2 font-serif text-4xl font-semibold uppercase tracking-widest text-[#8B2E1F]">Enviado</div><p class="max-w-xs text-sm text-cocoa/70">Continue a conversa no WhatsApp. Um advogado responde em até 24 horas úteis.</p><a href="'+url+'" target="_blank" rel="noopener" class="pointer-events-auto border-b border-cocoa pb-1 text-sm text-cocoa">Abrir o WhatsApp de novo</a></div>');
     gsap.from('#sentStamp', { scale: 2.6, opacity: 0, rotate: 6, duration: .5, ease: 'back.out(2.5)' });
     gsap.from('#sent p', { y: 10, opacity: 0, delay: .35, duration: .5, ease: EASE });
   }, 350);
