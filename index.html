@@ -455,7 +455,11 @@ if (!reduce) {
   const navItems = gsap.utils.toArray('#dossieNav li');
   const setNav = n => navItems.forEach((li, k) => { li.style.color = k === n ? '#3B2714' : ''; li.querySelector('span').style.width = k === n ? '48px' : ''; });
   setNav(0);
-  const dtl = gsap.timeline({ scrollTrigger: { trigger: '#dossiePin', pin: true, start: 'top top', end: '+=2400', scrub: 0.7,
+  const mob = matchMedia('(max-width: 767px)').matches;
+  let dtl;
+  const snapMarks = () => { const d = dtl.duration(); return [0, 1, 2, 3, d].map(t => t / d); };
+  dtl = gsap.timeline({ scrollTrigger: { trigger: '#dossiePin', pin: true, start: 'top top', end: mob ? '+=1200' : '+=2400', scrub: mob ? 0.25 : 0.7,
+    snap: mob ? { snapTo: v => gsap.utils.snap(snapMarks(), v), duration: { min: .15, max: .4 }, ease: 'power1.inOut' } : false,
     onUpdate: self => setNav(Math.min(3, Math.floor(self.progress * 4))) } });
   sheets.slice(0, 3).forEach((el, k) => {
     dtl.to(el, { yPercent: -130, xPercent: k % 2 ? 40 : -40, rotate: k % 2 ? 14 : -14, opacity: 0, duration: 1, ease: 'power2.in' }, k)
