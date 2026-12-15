@@ -24,8 +24,12 @@
   :root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
   body { background: #F5EFE4; color: #1E150C; }
   /* Interações: rápidas, com curva ease-out custom e apenas transform/opacity */
-  .btn { transition: transform 160ms var(--ease-out), background-color 200ms var(--ease-out); }
-  .btn:active { transform: scale(0.97); }
+  .btn { transition: transform 450ms cubic-bezier(.34,1.7,.5,1), background-color 200ms var(--ease-out); }
+  .btn:active { transform: scale(0.93, 0.9); transition-duration: 90ms; }
+  .pulse-dot { animation: pulse 1.8s var(--ease-out) infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(212,165,116,.7); } 70%,100% { box-shadow: 0 0 0 10px rgba(212,165,116,0); } }
+  #stickyCta { transform: translateY(160%); transition: transform 550ms cubic-bezier(.34,1.45,.5,1); }
+  #stickyCta.show { transform: translateY(0); }
   .btn .arrow { transition: transform 200ms var(--ease-out); }
   @media (hover: hover) and (pointer: fine) {
     .btn:hover .arrow { transform: translate(2px, -2px); }
@@ -52,6 +56,9 @@
 <body class="font-sans antialiased">
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-cocoa focus:px-4 focus:py-2 focus:text-cream">Pular para o conteúdo</a>
 
+<!-- CTA fixo (celular): zona do polegar, único elemento escuro e pulsante da tela -->
+<a id="stickyCta" href="#contato" class="fixed inset-x-4 bottom-4 z-40 flex h-14 items-center justify-center gap-3 rounded-full bg-cocoa text-sm font-medium text-cream shadow-[0_12px_30px_-8px_rgba(30,21,12,.55)] md:hidden" style="margin-bottom:env(safe-area-inset-bottom)"><span class="pulse-dot h-2.5 w-2.5 rounded-full bg-[#D4A574]"></span>Consulta gratuita em até 24h</a>
+
 <!-- NAV -->
 <header id="nav" class="fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-300">
   <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-10">
@@ -68,7 +75,7 @@
     </button>
   </div>
   <div id="mobileMenu" class="pointer-events-none absolute inset-x-0 top-full origin-top scale-y-95 bg-cream/95 px-5 pb-6 opacity-0 backdrop-blur md:hidden">
-    <nav class="flex flex-col gap-4 font-serif text-2xl text-cocoa">
+    <nav class="flex flex-col font-serif text-2xl text-cocoa [&>a]:py-3">
       <a href="#areas">Áreas</a><a href="#sobre">Sobre</a><a href="#processo">Como atuamos</a><a href="#faq">Dúvidas</a><a href="#contato">Contato</a>
     </nav>
   </div>
@@ -406,11 +413,33 @@ ScrollTrigger.create({ start: 40, onToggle: s => {
 const menu = document.getElementById('mobileMenu'), menuBtn = document.getElementById('menuBtn');
 let open = false;
 function closeMenu(){ if(!open) return; open=false; menuBtn.setAttribute('aria-expanded','false');
-  gsap.to(menu,{autoAlpha:0,scaleY:.95,duration:.15,ease:'power2.in',onComplete:()=>menu.classList.add('pointer-events-none')}); }
+  gsap.to(menu,{autoAlpha:0,scaleY:.95,scaleX:.97,duration:.15,ease:'power2.in',overwrite:true,onComplete:()=>menu.classList.add('pointer-events-none')}); }
 menuBtn.addEventListener('click',()=>{ if(open) return closeMenu(); open=true; menuBtn.setAttribute('aria-expanded','true');
   menu.classList.remove('pointer-events-none');
-  gsap.fromTo(menu,{autoAlpha:0,scaleY:.95},{autoAlpha:1,scaleY:1,duration:.25,ease:EASE});
-  gsap.from(menu.querySelectorAll('a'),{y:8,opacity:0,stagger:.03,duration:.3,ease:EASE}); });
+  gsap.set(menu,{transformOrigin:'92% 0'});
+  gsap.fromTo(menu,{autoAlpha:0,scaleY:.9,scaleX:.94},{autoAlpha:1,scaleY:1,scaleX:1,duration:.45,ease:'back.out(1.8)',overwrite:true});
+  gsap.from(menu.querySelectorAll('a'),{y:10,opacity:0,stagger:.05,duration:.35,ease:EASE}); });
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+
+// CTA fixo: aparece depois do hero e some onde atrapalha (dossiê fixado e contato)
+const sticky = document.getElementById('stickyCta'), hide = new Set();
+let pastHero = false;
+const syncSticky = () => sticky.classList.toggle('show', pastHero && hide.size === 0);
+new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingClientRect.top < 0; syncSticky(); }, { threshold: 0 }).observe(document.querySelector('main section, section'));
+['processo', 'contato'].forEach(id => new IntersectionObserver(([e]) => { e.isIntersecting ? hide.add(id) : hide.delete(id); syncSticky(); }, { threshold: 0.05 }).observe(document.getElementById(id)));
+
+// Formulário: feedback imediato (<400ms) e final memorável (carimbo)
+const form = document.getElementById('form');
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const btn = form.querySelector('button'); btn.disabled = true; btn.firstChild.textContent = 'Enviando… ';
+  setTimeout(() => {
+    form.style.position = 'relative';
+    form.insertAdjacentHTML('beforeend', '<div id="sent" class="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-sm bg-cream/95 text-center sm:col-span-2"><div id="sentStamp" class="rotate-[-8deg] rounded-md border-[3px] border-[#8B2E1F] px-6 py-2 font-serif text-4xl font-semibold uppercase tracking-widest text-[#8B2E1F]">Recebido</div><p class="max-w-xs text-sm text-cocoa/70">Um advogado retorna em até 24 horas úteis.</p></div>');
+    gsap.from('#sentStamp', { scale: 2.6, opacity: 0, rotate: 6, duration: .5, ease: 'back.out(2.5)' });
+    gsap.from('#sent p', { y: 10, opacity: 0, delay: .35, duration: .5, ease: EASE });
+  }, 350);
+});
 
 // FAQ
 document.querySelectorAll('.faq button').forEach(b => b.addEventListener('click', () => {
@@ -481,6 +510,7 @@ if (!reduce) {
        .to(sheets.slice(k + 1), { rotate: 0, scale: 1, duration: .6, ease: 'power2.out' }, k + .4);
   });
   dtl.fromTo('#stamp', { scale: 2.4, opacity: 0 }, { scale: 1, opacity: .9, duration: .35, ease: 'back.out(3)' }, 3.2)
+     .fromTo(sheets[3].parentElement, { y: 0 }, { y: 6, duration: .08, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 3.5)
      .to({}, { duration: .5 });
 
   // Reveals
